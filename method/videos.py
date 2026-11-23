@@ -49,6 +49,9 @@ class videos(MethodQueryTable):
     def gdo_table_mode(self) -> TableMode:
         return TableMode.CARDS
 
+    def gdo_order_default(self):
+        return 'yt_created DESC'
+
     def gdo_table_search_query(self, query: Query, term: str):
         if term:
             escaped = GDT.escape_search(term)

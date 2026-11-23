@@ -20,5 +20,9 @@ class TestVideoLists(unittest.TestCase):
         self.assertEqual('ytads', ads.gdo_trig())
         self.assertEqual('yt', videos.gdo_trig())
 
+    def test_video_lists_default_to_newest_first(self):
+        for method in (videos, ads):
+            self.assertEqual('yt_created DESC', method.gdo_order_default(object.__new__(method)))
+
     def test_sidebar_icon_has_fallback(self):
         self.assertIn('youtube', IconUTF8.MAP())
