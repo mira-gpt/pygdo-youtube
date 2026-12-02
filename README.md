@@ -30,3 +30,10 @@ be fetched.
 
 Only public metadata is fetched. The resolver does not execute page scripts or
 use account cookies.
+
+With Mira's Chromeus now-playing monitor enabled in show or recording mode,
+the first observed clip in a YouTube ad break is catalogued under `$ytads`
+only if its player URL identifies a different YouTube video from the watch
+tab. A time offset or playlist parameter alone does not count. Additional
+clips in the same break are ignored until the main video resumes. Observing
+an ad does not post it to chat or increment a repost counter.

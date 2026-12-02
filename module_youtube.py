@@ -30,6 +30,28 @@ class module_youtube(GDO_Module):
 
     def gdo_subscribe_events(self):
         Application.EVENTS.subscribe('new_message', self.on_new_message)
+        Application.EVENTS.subscribe('youtube_ad_observed', self.on_ad_observed)
+
+    async def on_ad_observed(self, video_id: str):
+        if not VideoResolver.VIDEO_ID.fullmatch(video_id):
+            return
+        table = GDO_YouTubeVideo.table()
+        if existing := table.get_by_vals({'yt_video_id': video_id}):
+            if existing.gdo_val('yt_is_add') != '1':
+                existing.save_val('yt_is_add', '1')
+            return
+        try:
+            values = self.metadata_values(await VideoResolver.resolve(video_id))
+        except Exception as error:
+            Logger.exception(error)
+            values = {'yt_video_id': video_id, 'yt_url': VideoResolver.canonical_url(video_id),
+                      'yt_title': video_id}
+        # A chat post may have inserted it while the metadata fetch was pending.
+        if existing := table.get_by_vals({'yt_video_id': video_id}):
+            existing.save_val('yt_is_add', '1')
+        else:
+            from gdo.core.GDO_User import GDO_User
+            table.blank(dict(values, yt_is_add='1', yt_creator=GDO_User.system().get_id())).insert()
 
     async def on_new_message(self, message: Message):
         text = message._message
