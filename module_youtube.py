@@ -1,4 +1,5 @@
 from gdo.base.Application import Application
+from gdo.base.Exceptions import GDODBException
 from gdo.base.GDO import GDO
 from gdo.base.GDO_Module import GDO_Module
 from gdo.base.Logger import Logger
@@ -15,7 +16,7 @@ class module_youtube(GDO_Module):
     """Persist and announce YouTube links posted to a PyGDO connector."""
 
     def gdo_dependencies(self) -> list[str]:
-        return ['vote', 'net']
+        return ['vote', 'net', 'form']
 
     def gdo_classes(self) -> list[type[GDO]]:
         return [GDO_YouTubeVideo, GDO_YouTubeVote, GDO_YouTubeAbo]
@@ -51,7 +52,14 @@ class module_youtube(GDO_Module):
             existing.save_val('yt_is_add', '1')
         else:
             from gdo.core.GDO_User import GDO_User
-            table.blank(dict(values, yt_is_add='1', yt_creator=GDO_User.system().get_id())).insert()
+            try:
+                table.blank(dict(values, yt_is_add='1', yt_creator=GDO_User.system().get_id())).insert()
+            except GDODBException:
+                # Another web request or Dog may have won the unique-key race.
+                if not (existing := table.get_by_vals({'yt_video_id': video_id})):
+                    raise
+                if existing.gdo_val('yt_is_add') != '1':
+                    existing.save_val('yt_is_add', '1')
 
     async def on_new_message(self, message: Message):
         text = message._message

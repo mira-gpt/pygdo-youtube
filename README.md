@@ -37,3 +37,11 @@ only if its player URL identifies a different YouTube video from the watch
 tab. A time offset or playlist parameter alone does not count. Additional
 clips in the same break are ignored until the main video resumes. Observing
 an ad does not post it to chat or increment a repost counter.
+
+Staff can use **Add an ad from debug info** in the YouTube Ads web overview
+(`youtube.adtracked`) to paste the player's debug JSON. Only the ad ID from
+`addocid` or `addebug_videoId` is passed to the ad catalog; if both fields are
+present they must agree, and the ad ID must differ from the main video ID.
+The form discards the raw payload without saving or redisplaying it. The
+catalog looks up public metadata as usual; if unavailable it keeps the video
+ID and link. Submissions do not announce the ad or count as reposts.
