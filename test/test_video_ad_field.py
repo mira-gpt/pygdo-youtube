@@ -12,16 +12,15 @@ class ObservedAdTest(unittest.IsolatedAsyncioTestCase):
         clip = '12345678901'
         meta = YouTubeMetadata(clip, VideoResolver.canonical_url(clip), 'Spot', '', '', '', 10, 0, 0)
         with (patch.object(GDO_YouTubeVideo, 'table') as table,
-              patch.object(VideoResolver, 'resolve', return_value=meta) as resolve,
-              patch('gdo.core.GDO_User.GDO_User.system') as system):
+              patch.object(VideoResolver, 'resolve', return_value=meta) as resolve):
             row = MagicMock()
             row.gdo_val.return_value = '0'
             table.return_value.get_by_vals.side_effect = [None, None, row]
-            system.return_value.get_id.return_value = '1'
             await module_youtube().on_ad_observed(clip)
             await module_youtube().on_ad_observed(clip)
             resolve.assert_awaited_once_with(clip)
             inserted = table.return_value.blank.call_args.args[0]
+            self.assertNotIn('yt_creator', inserted)  # GDT_Creator takes the request user.
             self.assertEqual((clip, meta.url, '1'), (inserted['yt_video_id'], inserted['yt_url'], inserted['yt_is_add']))
             row.save_val.assert_called_once_with('yt_is_add', '1')
             row.increase.assert_not_called()

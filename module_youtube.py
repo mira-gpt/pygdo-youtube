@@ -51,9 +51,8 @@ class module_youtube(GDO_Module):
         if existing := table.get_by_vals({'yt_video_id': video_id}):
             existing.save_val('yt_is_add', '1')
         else:
-            from gdo.core.GDO_User import GDO_User
             try:
-                table.blank(dict(values, yt_is_add='1', yt_creator=GDO_User.system().get_id())).insert()
+                table.blank(dict(values, yt_is_add='1')).insert()
             except GDODBException:
                 # Another web request or Dog may have won the unique-key race.
                 if not (existing := table.get_by_vals({'yt_video_id': video_id})):
