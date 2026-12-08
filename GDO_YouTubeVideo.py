@@ -1,3 +1,4 @@
+from gdo.base.Application import Application
 from gdo.base.GDO import GDO
 from gdo.base.GDT import GDT
 from gdo.base.util.href import href
@@ -48,6 +49,10 @@ class GDO_YouTubeVideo(WithYouTubeVotes, GDO):
     def render_name(self) -> str:
         return self.gdo_val('yt_title')
 
+    @staticmethod
+    def can_delete(user) -> bool:
+        return bool(user and user.is_authenticated() and user.is_staff())
+
     def render_card(self) -> str:
         # ``yt_creator`` is the first Dog user who shared the link. Keep it
         # prominent in the card instead of hiding it in the generic header;
@@ -65,4 +70,8 @@ class GDO_YouTubeVideo(WithYouTubeVotes, GDO):
             controls = GDT_VoteButtons(href('youtube', 'vote'), self).render_html()
             if controls:
                 card.get_footer().add_field(GDT_HTML().html(controls))
+            if Application.IS_HTTP and self.can_delete(Application.get_current_user()):
+                card.get_footer().add_field(
+                    GDT_Link().href(href('youtube', 'delete', positional=(self.get_id(),)))
+                    .icon('delete').text('mt_youtube_delete'))
         return card.render_html()

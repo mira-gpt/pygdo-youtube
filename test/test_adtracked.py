@@ -3,7 +3,10 @@ import unittest
 from unittest.mock import AsyncMock, MagicMock, patch
 
 from gdo.base.Application import Application
+from gdo.base.ParseArgs import ParseArgs
 from gdo.base.Render import Mode
+from gdo.core.GDO_User import GDO_User
+from gdo.form.GDT_CSRF import GDT_CSRF
 from gdo.form.MethodForm import MethodForm
 from gdo.youtube.AdDebug import MAX_DEBUG_LENGTH, ad_video_id
 from gdo.youtube.method.ads import ads
@@ -57,9 +60,10 @@ class AdTrackedMethodTest(unittest.IsolatedAsyncioTestCase):
     async def test_bad_payload_is_cleared_without_catalog_write(self):
         self.method.param_val.return_value = '{invalid}'
         self.method.err = MagicMock()
-        with patch.object(module_youtube, 'instance') as module, patch.object(Application, 'status'):
+        with patch.object(module_youtube, 'instance') as module, patch.object(Application, 'status') as status:
             await self.method.form_submitted()
             module.assert_not_called()
+        status.assert_called_once_with('409 Conflict')
         self.method.clear_form.assert_called_once_with()
         self.method.err.assert_called_once_with('err_youtube_adtracked_debug')
         self.assertEqual('', _DebugInput('debug_info').val('<sensitive>').html_value())
@@ -82,6 +86,28 @@ class AdTrackedMethodTest(unittest.IsolatedAsyncioTestCase):
             user.is_staff.return_value = True
             self.method.gdo_execute()
             submit.assert_called_once_with()
+
+    def test_expired_csrf_is_reported_separately_from_invalid_debug_json(self):
+        args = ParseArgs().add_post_vars({
+            'debug_info': [json.dumps({'addocid': AD})], 'csrf': ['old-token'], 'submit': ['Submit'],
+        })
+        self.method.args(args)
+        self.method.clear_form = MethodForm.clear_form.__get__(self.method)
+        self.method.err = MagicMock()
+        with (patch.object(Application, 'IS_HTTP', True),
+              patch.object(Application, 'get_request_method', return_value='POST'),
+              patch.object(Application, 'current_href', return_value='/youtube.adtracked.html'),
+              patch.object(Application, 'is_unit_test', return_value=False),
+              patch.object(Application, 'status') as status,
+              patch.object(GDO_User, 'current', return_value=self.method._env_user),
+              patch.object(GDT_CSRF, 'get_storage', return_value=[]),
+              patch.object(self.method, 'href', return_value='/youtube.adtracked.html'),
+              patch.object(module_youtube, 'instance') as module):
+            self.method.gdo_execute()
+        status.assert_called_once_with('403 Forbidden')
+        self.method.err.assert_called_once_with('err_youtube_adtracked_csrf')
+        module.assert_not_called()
+        self.assertNotIn('debug_info', args.args)
 
     def test_ads_overview_link_is_staff_only(self):
         method = ads()

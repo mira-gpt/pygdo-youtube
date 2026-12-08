@@ -43,7 +43,12 @@ class adtracked(MethodForm):
         return super().gdo_execute()
 
     def form_invalid(self):
+        csrf = self.get_form().get_field('csrf')
         self.clear_form()
+        if csrf and csrf.has_error():
+            Application.status('403 Forbidden')
+            self.err('err_youtube_adtracked_csrf')
+            return self.render_page()
         return self.invalid_debug()
 
     def render_page(self):
@@ -51,7 +56,7 @@ class adtracked(MethodForm):
             GDT_HTML().text('youtube_adtracked_instructions'), super().render_page())
 
     def invalid_debug(self):
-        Application.status('400 Bad Request')
+        Application.status('409 Conflict')
         self.err('err_youtube_adtracked_debug')
         return self.render_page()
 
