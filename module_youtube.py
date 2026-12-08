@@ -5,16 +5,22 @@ from gdo.base.GDO_Module import GDO_Module
 from gdo.base.Logger import Logger
 from gdo.base.Message import Message
 from gdo.base.Render import Render
+from gdo.core.GDO_Server import GDO_Server
+from gdo.core.GDO_User import GDO_User
+from gdo.core.GDT_UserType import GDT_UserType
 from gdo.net.GDT_Url import GDT_Url
 from gdo.ui.GDT_Link import GDT_Link
 from gdo.youtube.GDO_YouTubeVideo import GDO_YouTubeVideo
 from gdo.youtube.GDO_YouTubeVote import GDO_YouTubeVote
 from gdo.youtube.GDO_YouTubeAbo import GDO_YouTubeAbo
+from gdo.youtube.PlayHistoryToken import GDT_PlayHistoryDigest
 from gdo.youtube.VideoResolver import VideoResolver
 
 
 class module_youtube(GDO_Module):
     """Persist and announce YouTube links posted to a PyGDO connector."""
+
+    ANONYMOUS_SUBMITTER = 'YTAnon'
 
     def gdo_dependencies(self) -> list[str]:
         return ['vote', 'net', 'form']
@@ -22,8 +28,36 @@ class module_youtube(GDO_Module):
     def gdo_classes(self) -> list[type[GDO]]:
         return [GDO_YouTubeVideo, GDO_YouTubeVote, GDO_YouTubeAbo]
 
+    @classmethod
+    def _anonymous_user_values(cls):
+        if bash := GDO_Server.get_by_connector('bash'):
+            return {'user_server': bash.get_id(), 'user_name': cls.ANONYMOUS_SUBMITTER}
+        return None
+
+    @classmethod
+    def anonymous_submitter(cls):
+        if (values := cls._anonymous_user_values()) and (user := GDO_User.table().get_by_vals(values)):
+            if user.is_type(GDT_UserType.BOT):
+                return user
+        return None
+
+    async def gdo_install(self):
+        if not (values := self._anonymous_user_values()):
+            raise RuntimeError('YouTube needs the Bash server to seed YTAnon.')
+        if user := GDO_User.table().get_by_vals(values):
+            if not user.is_type(GDT_UserType.BOT):
+                raise RuntimeError('YTAnon is already used by a non-bot Bash account.')
+            return
+        # Attribution only. The System type would bypass permission checks.
+        GDO_User.blank({**values, 'user_type': GDT_UserType.BOT,
+                        'user_displayname': self.ANONYMOUS_SUBMITTER}).insert()
+
     def gdo_user_settings(self):
         return [GDT_Url('yt_my_first_song').external().maxlen(192).tooltip('tt_yt_my_first_song')]
+
+    def gdo_user_config(self):
+        return [GDT_PlayHistoryDigest(), GDT_Link().href(self.href('play_history_token'))
+                .text('mt_youtube_play_history_token')]
 
     def gdo_init_sidebar(self, page):
         page._left_bar.add_field(
@@ -37,13 +71,22 @@ class module_youtube(GDO_Module):
         Application.EVENTS.subscribe('new_message', self.on_new_message)
         Application.EVENTS.subscribe('youtube_ad_observed', self.on_ad_observed)
 
-    async def on_ad_observed(self, video_id: str):
+    async def on_ad_observed(self, video_id: str, *, submitter: GDO_User | None = None,
+                             yt_debug: bool | None = None):
         if not VideoResolver.VIDEO_ID.fullmatch(video_id):
             return
+        flags = {'yt_is_add': '1'}
+        if type(yt_debug) is bool:
+            flags['yt_debug'] = '1' if yt_debug else '0'
+
+        def update_flags(video):
+            changed = {key: value for key, value in flags.items() if video.gdo_val(key) != value}
+            if changed:
+                video.save_vals(changed)
+
         table = GDO_YouTubeVideo.table()
         if existing := table.get_by_vals({'yt_video_id': video_id}):
-            if existing.gdo_val('yt_is_add') != '1':
-                existing.save_val('yt_is_add', '1')
+            update_flags(existing)
             return
         try:
             values = self.metadata_values(await VideoResolver.resolve(video_id))
@@ -53,16 +96,16 @@ class module_youtube(GDO_Module):
                       'yt_title': video_id}
         # A chat post may have inserted it while the metadata fetch was pending.
         if existing := table.get_by_vals({'yt_video_id': video_id}):
-            existing.save_val('yt_is_add', '1')
+            update_flags(existing)
         else:
+            creator = submitter or self.anonymous_submitter() or GDO_User.system()
             try:
-                table.blank(dict(values, yt_is_add='1')).insert()
+                table.blank(dict(values, **flags, yt_creator=creator.get_id())).insert()
             except GDODBException:
                 # Another web request or Dog may have won the unique-key race.
                 if not (existing := table.get_by_vals({'yt_video_id': video_id})):
                     raise
-                if existing.gdo_val('yt_is_add') != '1':
-                    existing.save_val('yt_is_add', '1')
+                update_flags(existing)
 
     async def on_new_message(self, message: Message):
         text = message._message

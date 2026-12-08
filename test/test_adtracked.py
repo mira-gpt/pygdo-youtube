@@ -49,7 +49,8 @@ class AdTrackedMethodTest(unittest.IsolatedAsyncioTestCase):
         with patch.object(module_youtube, 'instance') as module:
             module.return_value.on_ad_observed = AsyncMock()
             await self.method.form_submitted()
-            module.return_value.on_ad_observed.assert_awaited_once_with(AD)
+            module.return_value.on_ad_observed.assert_awaited_once_with(AD, submitter=self.method._env_user,
+                                                                       yt_debug=True)
         self.method.clear_form.assert_called_once_with()
         self.method.msg.assert_called_once_with('msg_youtube_adtracked', (AD,))
 
@@ -90,9 +91,11 @@ class AdTrackedMethodTest(unittest.IsolatedAsyncioTestCase):
         with patch.object(ads, 'get_table') as table, patch.object(ads, 'gdo_module') as module, \
                 patch.object(ads, 'gdo_paginated', return_value=False):
             method._env_user.is_staff.return_value = False
-            self.assertIs(table.return_value, method.gdo_execute())
+            module.return_value.href.side_effect = lambda name: f'/youtube.{name}.html'
+            help_link, page = method.gdo_execute().get_fields()
+            self.assertEqual('/youtube.how_to.html', help_link.get_href())
+            self.assertIs(table.return_value, page)
             method._env_user.is_staff.return_value = True
-            module.return_value.href.return_value = '/youtube.adtracked.html'
             link, page = method.gdo_execute().get_fields()
             self.assertEqual('/youtube.adtracked.html', link.get_href())
-            self.assertIs(table.return_value, page)
+            self.assertIs(table.return_value, page.get_fields()[1])

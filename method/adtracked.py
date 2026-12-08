@@ -63,6 +63,6 @@ class adtracked(MethodForm):
         self.clear_form()
         if clip is None:
             return self.invalid_debug()
-        await module_youtube.instance().on_ad_observed(clip)
+        await module_youtube.instance().on_ad_observed(clip, submitter=self._env_user, yt_debug=True)
         self.msg('msg_youtube_adtracked', (clip,))
         return self.render_page()

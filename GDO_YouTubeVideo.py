@@ -36,6 +36,7 @@ class GDO_YouTubeVideo(WithYouTubeVotes, GDO):
             GDT_YouTubeCount('yt_views').bytes(8).not_null().initial('0'),
             GDT_YouTubeCount('yt_likes').bytes(8).not_null().initial('0'),
             GDT_Bool('yt_is_add').not_null().initial('0'),
+            GDT_Bool('yt_debug').not_null().initial('0'),
             GDT_UInt('yt_times_added').not_null().initial('1'),
             GDT_Creator('yt_creator'),
             GDT_Created('yt_created'),

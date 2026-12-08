@@ -45,3 +45,12 @@ present they must agree, and the ad ID must differ from the main video ID.
 The form discards the raw payload without saving or redisplaying it. The
 catalog looks up public metadata as usual; if unavailable it keeps the video
 ID and link. Submissions do not announce the ad or count as reposts.
+`yt_debug` records whether debug info supplied the ad ID. It defaults to
+false on new videos; an observation that omits it leaves the stored flag alone.
+
+Both public catalogs link to `youtube.how_to.html`, with Firefox setup and
+manual installation instructions. Signed-in users can recreate their private
+Play History token in account settings. The token is shown only in the HTTPS
+response that created it; the user config retains only its SHA-256 digest.
+Anonymous ad reports do not use that token. The extension submission API
+is not implemented yet.

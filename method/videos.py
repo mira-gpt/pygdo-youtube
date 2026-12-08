@@ -1,12 +1,15 @@
+from gdo.base.Application import Application
 from gdo.base.GDO import GDO
 from gdo.base.GDT import GDT
 from gdo.base.Query import Query
 from gdo.base.Render import Mode
 from gdo.core.GDT_Bool import GDT_Bool
+from gdo.core.GDT_Container import GDT_Container
 from gdo.core.GDT_Enum import GDT_Enum
 from gdo.table.MethodQueryTable import MethodQueryTable
 from gdo.table.GDT_Table import TableMode
 from gdo.message.GDT_HTML import GDT_HTML
+from gdo.ui.GDT_Link import GDT_Link
 from gdo.youtube.GDO_YouTubeVideo import GDO_YouTubeVideo
 
 
@@ -44,7 +47,11 @@ class videos(MethodQueryTable):
     def gdo_execute(self) -> GDT:
         if not self._env_http and not self._raw_args.pargs and not self._raw_args.args:
             return GDT_HTML().text(self.gdo_module().t('msg_youtube_commands'))
-        return super().gdo_execute()
+        page = super().gdo_execute()
+        if self._env_http and Application.is_html():
+            help_link = GDT_Link().href(self.gdo_module().href('how_to')).text('mt_youtube_how_to')
+            return GDT_Container().vertical().add_fields(help_link, page)
+        return page
 
     def gdo_table_mode(self) -> TableMode:
         return TableMode.CARDS
