@@ -52,8 +52,7 @@ class AdTrackedMethodTest(unittest.IsolatedAsyncioTestCase):
         with patch.object(module_youtube, 'instance') as module:
             module.return_value.on_ad_observed = AsyncMock()
             await self.method.form_submitted()
-            module.return_value.on_ad_observed.assert_awaited_once_with(AD, submitter=self.method._env_user,
-                                                                       yt_debug=True)
+            module.return_value.on_ad_observed.assert_awaited_once_with(AD, submitter=self.method._env_user)
         self.method.clear_form.assert_called_once_with()
         self.method.msg.assert_called_once_with('msg_youtube_adtracked', (AD,))
 

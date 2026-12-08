@@ -45,12 +45,30 @@ present they must agree, and the ad ID must differ from the main video ID.
 The form discards the raw payload without saving or redisplaying it. The
 catalog looks up public metadata as usual; if unavailable it keeps the video
 ID and link. Submissions do not announce the ad or count as reposts.
-`yt_debug` records whether debug info supplied the ad ID. It defaults to
-false on new videos; an observation that omits it leaves the stored flag alone.
 
 Both public catalogs link to `youtube.how_to.html`, with Firefox setup and
 manual installation instructions. Signed-in users can recreate their private
 Play History token in account settings. The token is shown only in the HTTPS
 response that created it; the user config retains only its SHA-256 digest.
-Anonymous ad reports do not use that token. The extension submission API
-is not implemented yet.
+Copy the displayed `username{server}` into YT Ader along with the token to
+add both clips from each report to your private playlist. Signed-in users can
+also use **Add to my Playlist** on a public video card. Plays without an ad
+report are not synced.
+
+Administrators can opt a site in with the YouTube module setting
+`yt_ader_reports=1` (off by default). The HTTPS endpoint
+`youtube.ad_report.json` accepts a JSON POST with `ad_id` and `video_id`.
+The old optional boolean `yt_debug` is ignored. The endpoint needs Redis for its shared request limit
+and the `YTAnon` account seeded by the module installer. It stores both video
+rows and one unique pair in `gdo_youtubeadplacement`, with no viewer on the
+pair itself. Reports without credentials use `YTAnon`. For account reports,
+the optional `user_name` field and `X-YT-Token` header must match; invalid
+credentials are rejected. The playlist uses `gdo_ytmysong`.
+YT Ader verifies credentials before saving them with an HTTPS JSON POST to
+`youtube.check_ader_account.json` using the same username and token fields.
+The check is rate-limited separately and never modifies the catalog or playlist.
+A newly observed watched video is hidden until its first real share, which
+publishes it and credits the sharer. Browser reports
+cannot reclassify existing non-ad entries, and new entries need usable YouTube
+metadata. On an existing installation, run `./gdo_adm.sh install --reinstall
+--strict youtube` to create the new tables before enabling reports.

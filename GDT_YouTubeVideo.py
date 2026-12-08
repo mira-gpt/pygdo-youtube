@@ -12,9 +12,9 @@ class GDT_YouTubeVideo(GDT_Object):
 
     def query_gdos(self, val: str):
         if val.isdigit():
-            if video := self._table.get_by_aid(val):
-                return [video]
+            video = self._table.get_by_aid(val)
+            return [video] if video and video.is_public() else []
         escaped = GDO.escape(val)
         return self._table.select().where(
-            f"yt_title LIKE '%{escaped}%'"
+            f"{GDO_YouTubeVideo.PUBLIC_FILTER} AND yt_title LIKE '%{escaped}%'"
         ).exec().fetch_all()

@@ -8,7 +8,7 @@ from gdo.ui.IconUTF8 import IconUTF8
 
 class TestVideoLists(unittest.TestCase):
     def test_each_list_filters_its_own_kind(self):
-        for method, expected in ((videos, 'yt_is_add=0'), (ads, 'yt_is_add=1')):
+        for method, expected in ((videos, 'yt_is_add=0 AND yt_times_added>0'), (ads, 'yt_is_add=1')):
             query = MagicMock()
             table = MagicMock()
             table.select.return_value = query

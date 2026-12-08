@@ -47,5 +47,15 @@ class play_history_token(MethodForm):
 
     def form_submitted(self):
         token = recreate_play_history_token(self._env_user)
-        result = GDT_HTML().html(f'<p>{escape(t("youtube_copy_token"))}</p><p><code>{escape(token)}</code></p>')
+        pair = f'{self.plugin_username()} {token}'
+        result = GDT_HTML().html(f'<p>{escape(t("youtube_copy_token"))}</p><p><code>{escape(pair)}</code></p>')
         return GDT_Container().vertical().add_fields(result, self.render_page())
+
+    def plugin_username(self):
+        user = self._env_user
+        return f'{user.get_name()}{{{user.get_server().get_name()}}}'
+
+    def render_page(self):
+        label = escape(t('youtube_plugin_username'))
+        name = GDT_HTML().html(f'<p>{label}: <code>{escape(self.plugin_username())}</code></p>')
+        return GDT_Container().vertical().add_fields(name, super().render_page())

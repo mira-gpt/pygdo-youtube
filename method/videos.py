@@ -29,7 +29,8 @@ class videos(MethodQueryTable):
         return False
 
     def gdo_table_query(self) -> Query:
-        return super().gdo_table_query().where(f'yt_is_add={int(self.is_ad_list())}')
+        return super().gdo_table_query().where('yt_is_add=1' if self.is_ad_list()
+                                             else 'yt_is_add=0 AND yt_times_added>0')
 
     @classmethod
     def gdo_method_config_channel(cls) -> list[GDT]:

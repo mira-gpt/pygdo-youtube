@@ -64,15 +64,20 @@ class DeleteVideoTest(TestCase):
         with patch.object(row, 'is_persisted', return_value=True), \
              patch.object(row, 'get_id', return_value='12'), \
              patch.object(row, 'column'), patch.object(row, 'gdo_val'), \
+             patch.object(row, 'playlist_button', return_value='<form>Playlist</form>'), \
+             patch.object(row, 'get_votes_total', return_value=2), \
+             patch.object(row, 'get_votes_score', return_value=3.0), \
+             patch.object(row, 'gdo_votes_table', return_value=Mock(gdo_max_vote_score=Mock(return_value=4))), \
              patch.object(Application, 'get_current_user', return_value=self.user), \
              patch('gdo.youtube.GDO_YouTubeVideo.GDT_Card') as card, \
              patch('gdo.youtube.GDO_YouTubeVideo.GDT_VoteButtons') as vote:
             vote.return_value.render_html.return_value = '<form></form>'
             footer = card.return_value.gdo.return_value.get_footer.return_value
             row.render_card()
-            self.assertEqual(2, footer.add_field.call_count)
+            self.assertEqual(3, footer.add_field.call_count)
+            self.assertIn('<span data-vote-outcome>3.0/4.0</span>', footer.add_field.call_args_list[0].args[0].render_html())
             self.assertTrue(footer.add_field.call_args.args[0].get_href().startswith('/youtube.delete.12.html'))
             footer.reset_mock()
             self.user.is_staff.return_value = False
             row.render_card()
-            self.assertEqual(1, footer.add_field.call_count)
+            self.assertEqual(2, footer.add_field.call_count)

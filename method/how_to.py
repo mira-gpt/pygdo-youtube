@@ -24,5 +24,6 @@ class how_to(Method):
             GDT_Link().href('https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/')
             .text('link_youtube_extension_mozilla'),
             GDT_HTML().text(t('youtube_how_to_configure')),
+            GDT_Link().href(self.gdo_module().href('my_songs')).text('mt_youtube_my_songs'),
             GDT_Link().href(self.gdo_module().href('play_history_token')).text('mt_youtube_play_history_token'),
         )
