@@ -1,5 +1,6 @@
 from gdo.base.GDO import GDO
 from gdo.base.GDT import GDT
+from gdo.base.util.href import href
 from gdo.core.GDT_AutoInc import GDT_AutoInc
 from gdo.core.GDT_Bool import GDT_Bool
 from gdo.core.GDT_Creator import GDT_Creator
@@ -8,10 +9,12 @@ from gdo.core.GDT_Text import GDT_Text
 from gdo.core.GDT_UInt import GDT_UInt
 from gdo.core.GDT_Unique import GDT_Unique
 from gdo.date.GDT_Created import GDT_Created
+from gdo.message.GDT_HTML import GDT_HTML
 from gdo.net.GDT_Url import GDT_Url
 from gdo.ui.GDT_Card import GDT_Card
 from gdo.ui.GDT_Link import GDT_Link
 from gdo.ui.GDT_Title import GDT_Title
+from gdo.vote.GDT_VoteButtons import GDT_VoteButtons
 from gdo.vote.GDT_VoteCount import GDT_VoteCount
 from gdo.vote.GDT_VoteOutcome import GDT_VoteOutcome
 from gdo.youtube.WithYouTubeVotes import WithYouTubeVotes
@@ -57,4 +60,8 @@ class GDO_YouTubeVideo(WithYouTubeVotes, GDO):
             self.column('yt_times_added'),
             self.column('yt_vote_count'), self.column('yt_vote_score'),
         )
+        if self.is_persisted():
+            controls = GDT_VoteButtons(href('youtube', 'vote'), self).render_html()
+            if controls:
+                card.get_footer().add_field(GDT_HTML().html(controls))
         return card.render_html()

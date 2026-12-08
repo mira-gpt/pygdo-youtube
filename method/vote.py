@@ -20,6 +20,9 @@ class vote(MethodVote):
     def gdo_vote_object_table(self):
         return GDO_YouTubeVideo.table()
 
+    def gdo_web_vote_return(self, obj):
+        return self.gdo_module().href('ads' if obj.gdo_val('yt_is_add') == '1' else 'videos')
+
     def gdo_parameters(self) -> list[GDT]:
         table = self.gdo_votes_table()
         return [

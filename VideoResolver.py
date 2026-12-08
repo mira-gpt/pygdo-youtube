@@ -108,14 +108,15 @@ class VideoResolver:
         details = player.get('videoDetails', {})
         microformat = player.get('microformat', {}).get('playerMicroformatRenderer', {})
         title = metadata.get('og:title') or metadata.get('title') or ''
-        description = metadata.get('og:description') or metadata.get('description') or ''
+        description = (details.get('shortDescription') or microformat.get('description', {}).get('simpleText')
+                       or metadata.get('og:description') or metadata.get('description') or '')
         channel = metadata.get('author') or details.get('author') or metadata.get('og:site_name') or 'YouTube'
         thumbnail = metadata.get('og:image') or f'https://i.ytimg.com/vi/{video_id}/hqdefault.jpg'
         if not title:
             title, channel = cls._oembed(url)
         return YouTubeMetadata(
             video_id, url, title or details.get('title') or video_id,
-            description or microformat.get('description', {}).get('simpleText', ''), channel, thumbnail,
+            description, channel, thumbnail,
             cls._number(details.get('lengthSeconds')), cls._number(details.get('viewCount')),
             cls._number(microformat.get('likeCount')),
         )

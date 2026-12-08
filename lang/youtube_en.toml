@@ -1,4 +1,6 @@
 module_youtube = "YouTube"
+yt_my_first_song = "My first song"
+tt_yt_my_first_song = "The first song you remember hearing."
 link_youtube_popular = "Popular YT"
 link_youtube_ads = "YouTube Ads"
 mt_youtube_videos = "Videos"

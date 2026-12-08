@@ -45,6 +45,17 @@ class VideoResolverTest(unittest.TestCase):
         self.assertEqual(42, VideoResolver._number(data['videoDetails']['viewCount']))
         self.assertEqual(7, VideoResolver._number(data['microformat']['playerMicroformatRenderer']['likeCount']))
 
+    def test_prefers_full_description_over_truncated_preview(self):
+        document = (
+            '<meta property="og:title" content="Test">'
+            '<meta property="og:description" content="Only a preview...">'
+            '<script>ytInitialPlayerResponse = {"videoDetails":{"shortDescription":'
+            '"The full text, including its ending."}};</script>'
+        )
+        with patch.object(VideoResolver, '_get', return_value=document):
+            self.assertEqual('The full text, including its ending.',
+                             VideoResolver.resolve_sync('dQw4w9WgXcQ').description)
+
     def test_announcement_uses_the_short_like_prompt(self):
         class Video:
             def gdo_val(self, field):

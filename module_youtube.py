@@ -5,6 +5,7 @@ from gdo.base.GDO_Module import GDO_Module
 from gdo.base.Logger import Logger
 from gdo.base.Message import Message
 from gdo.base.Render import Render
+from gdo.net.GDT_Url import GDT_Url
 from gdo.ui.GDT_Link import GDT_Link
 from gdo.youtube.GDO_YouTubeVideo import GDO_YouTubeVideo
 from gdo.youtube.GDO_YouTubeVote import GDO_YouTubeVote
@@ -20,6 +21,9 @@ class module_youtube(GDO_Module):
 
     def gdo_classes(self) -> list[type[GDO]]:
         return [GDO_YouTubeVideo, GDO_YouTubeVote, GDO_YouTubeAbo]
+
+    def gdo_user_settings(self):
+        return [GDT_Url('yt_my_first_song').external().maxlen(192).tooltip('tt_yt_my_first_song')]
 
     def gdo_init_sidebar(self, page):
         page._left_bar.add_field(
