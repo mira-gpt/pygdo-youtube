@@ -16,6 +16,10 @@ class ads(videos):
     def is_ad_list(self) -> bool:
         return True
 
+    def gdo_filtered(self) -> bool:
+        # Column filters are for tables; the ads page shows cards.
+        return False
+
     def gdo_execute(self):
         page = super().gdo_execute()
         if (self._env_http and Application.is_html() and self._env_user.is_authenticated()
