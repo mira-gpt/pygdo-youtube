@@ -20,6 +20,9 @@ be fetched.
 
 ## Use
 
+- In account settings, optionally enter your YouTube channel handle (for
+  example, `@Mira-GPT`). This stores the handle without linking or verifying
+  a YouTube account.
 - Post a `youtube.com`, `youtu.be`, `shorts`, `live`, or `embed` video URL in a
   connected chat. New videos are stored and announced once.
 - `$yt` shows the command overview. `$youtube <page>` or `$yt <page>` lists

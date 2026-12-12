@@ -16,6 +16,7 @@ from gdo.youtube.GDO_YouTubeVote import GDO_YouTubeVote
 from gdo.youtube.GDO_YouTubeAbo import GDO_YouTubeAbo
 from gdo.youtube.GDO_YouTubeAdPlacement import GDO_YouTubeAdPlacement
 from gdo.youtube.GDO_YTMySong import GDO_YTMySong
+from gdo.youtube.GDT_YTChannel import GDT_YTChannel
 from gdo.youtube.PlayHistoryToken import GDT_PlayHistoryDigest
 from gdo.youtube.VideoResolver import VideoResolver
 
@@ -59,7 +60,10 @@ class module_youtube(GDO_Module):
                         'user_displayname': self.ANONYMOUS_SUBMITTER}).insert()
 
     def gdo_user_settings(self):
-        return [GDT_Url('yt_my_first_song').external().maxlen(192).tooltip('tt_yt_my_first_song')]
+        return [
+            GDT_Url('yt_my_first_song').external().maxlen(192).tooltip('tt_yt_my_first_song'),
+            GDT_YTChannel().tooltip('tt_yt_channel_handle'),
+        ]
 
     def gdo_user_config(self):
         return [GDT_PlayHistoryDigest(), GDT_Link('yt_play_history_token_link').href(self.href('play_history_token'))

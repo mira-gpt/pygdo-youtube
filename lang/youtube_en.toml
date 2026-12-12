@@ -1,6 +1,8 @@
 module_youtube = "YouTube"
 yt_my_first_song = "My first song"
 tt_yt_my_first_song = "The first song you remember hearing."
+yt_channel_handle = "YouTube channel"
+tt_yt_channel_handle = "Your YouTube handle, e.g. @Mira-GPT. Leave blank if you don't want to set one."
 link_youtube_popular = "Popular YT"
 link_youtube_ads = "YouTube Ads"
 mt_youtube_delete = "Delete"
