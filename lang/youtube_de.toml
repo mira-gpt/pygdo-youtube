@@ -1,3 +1,4 @@
+cfg_yt_stream_channel = "GLStream: öffentlicher YouTube-Name (@Handle)"
 link_youtube_popular = "Beliebte Videos"
 mt_youtube_delete = "Löschen"
 youtube_confirm_delete = "„%s“ und alle zugehörigen Bewertungen endgültig aus dem Katalog löschen?"

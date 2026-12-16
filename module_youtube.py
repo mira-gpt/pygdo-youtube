@@ -33,7 +33,8 @@ class module_youtube(GDO_Module):
         return [GDO_YouTubeVideo, GDO_YouTubeVote, GDO_YouTubeAbo, GDO_YouTubeAdPlacement, GDO_YTMySong]
 
     def gdo_module_config(self):
-        return [GDT_Bool('yt_ader_reports').not_null().initial('0')]
+        return [GDT_Bool('yt_ader_reports').not_null().initial('0'),
+                GDT_YTChannel('yt_stream_channel').tooltip('tt_yt_channel_handle')]
 
     @classmethod
     def _anonymous_user_values(cls):
@@ -78,8 +79,14 @@ class module_youtube(GDO_Module):
         )
 
     def gdo_subscribe_events(self):
+        self.subscribe('video_stream_sources', self.on_stream_sources)
         Application.EVENTS.subscribe('new_message', self.on_new_message)
         Application.EVENTS.subscribe('youtube_ad_observed', self.on_ad_observed)
+
+    def on_stream_sources(self, sources):
+        channel = GDT_YTChannel().val(self.get_config_val('yt_stream_channel'))
+        if url := channel.get_url():
+            sources['YouTube'] = url + '/live'
 
     async def on_ad_observed(self, video_id: str, *, submitter: GDO_User | None = None,
                              from_extension: bool = False):

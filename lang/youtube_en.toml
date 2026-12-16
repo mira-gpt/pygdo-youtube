@@ -1,4 +1,5 @@
 module_youtube = "YouTube"
+cfg_yt_stream_channel = "GLStream: public YouTube @handle"
 yt_my_first_song = "My first song"
 tt_yt_my_first_song = "The first song you remember hearing."
 yt_channel_handle = "YouTube channel"
